@@ -48,7 +48,19 @@
     $('workspace-admin-tools').hidden=!canManage();
     $('workspace-admin-invites').hidden=!canManage();
     document.querySelectorAll('#view-sales form, #view-expenses form, #view-inventory form, #view-contacts form, #settings-form').forEach(form=>form.querySelectorAll('input,select,textarea,button').forEach(el=>el.disabled=state.role==='member'));
-    ['restore-btn','reset-all-btn'].forEach(id=>{if($(id)) $(id).disabled=state.role==='member';});
+    ['restore-btn','reset-all-btn','global-currency','caanx-sync-fx'].forEach(id=>{if($(id)) $(id).disabled=state.role==='member';});
+    // The global currency/FX controls are injected after the main app boots.
+    const lockGlobalControls=()=>{
+      ['global-currency','caanx-sync-fx'].forEach(controlId=>{
+        const control=$(controlId);
+        if(control) control.disabled=state.role==='member';
+      });
+    };
+    lockGlobalControls();
+    if(!state.globalControlObserver){
+      state.globalControlObserver=new MutationObserver(lockGlobalControls);
+      state.globalControlObserver.observe(document.body,{childList:true,subtree:true});
+    }
     $('workspace-select').value=id;
     await refreshTeam();
     state.ready=true;
