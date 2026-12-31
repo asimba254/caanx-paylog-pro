@@ -45,6 +45,9 @@
     if(active) $('biz-pill').textContent=active.name;
     $('workspace-role').textContent=state.role==='member'?'Staff':state.role;
     $('workspace-admin-tools').hidden=!canManage();
+    $('workspace-admin-invites').hidden=!canManage();
+    document.querySelectorAll('#view-sales form, #view-expenses form, #view-inventory form, #view-contacts form, #settings-form').forEach(form=>form.querySelectorAll('input,select,textarea,button').forEach(el=>el.disabled=state.role==='member'));
+    ['restore-btn','reset-all-btn'].forEach(id=>{if($(id)) $(id).disabled=state.role==='member';});
     $('workspace-select').value=id;
     await refreshTeam();
     state.ready=true;
@@ -110,10 +113,12 @@
     notify('Invitation accepted for '+(accepted?.workspace_name||'your workspace')+'.');
     return true;
   }
-  async function boot() {
+  let bootedFor = null;
+  async function boot(user) {
     if(!client()) return;
-    const {data}=await client().auth.getSession(); state.user=data.session?.user||null;
-    if(!state.user) return;
+    state.user=user || (await client().auth.getUser()).data.user;
+    if(!state.user || bootedFor===state.user.id) return;
+    bootedFor=state.user.id;
     try {
       const accepted=await acceptInviteFromUrl();
       await refreshWorkspaces();
@@ -127,7 +132,8 @@
       if(accepted) await refreshWorkspaces();
     } catch(error) { notify(error.message||'Could not load workspace.',true); }
     client().auth.onAuthStateChange((_event,session)=>{
-      if(!session){state.ready=false;state.active=null;}
+      if(!session){state.ready=false;state.active=null;bootedFor=null;}
+      else if(bootedFor!==session.user.id) boot(session.user);
     });
   }
   $('workspace-select')?.addEventListener('change',async e=>{
@@ -180,5 +186,5 @@
   });
   window.addEventListener('paylog:storage-change',scheduleSync);
   window.PayLogWorkspace={getState:()=>({...state}),refresh:refreshWorkspaces,sync:saveSnapshot};
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',()=>boot()); else boot();
 })();
