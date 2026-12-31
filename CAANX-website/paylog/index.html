@@ -62,6 +62,7 @@
           <button class="pl-nav-btn" type="button" data-view="contacts"><span>Contacts</span><span class="pl-phase">P4</span></button>
           <button class="pl-nav-btn" type="button" data-view="reports"><span>Reports</span><span class="pl-phase">P6</span></button>
           <button class="pl-nav-btn" type="button" data-view="ai"><span>CAANX AI</span><span class="pl-phase">AI</span></button>
+          <button class="pl-nav-btn" type="button" data-view="workspace"><span>Workspace &amp; Team</span></button>
           <button class="pl-nav-btn" type="button" data-view="settings"><span>Settings</span></button>
         </nav>
       </div>
@@ -81,6 +82,8 @@
         </div>
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
           <span class="pl-biz-tag" id="biz-pill">CAANX PayLog Pro</span>
+          <select id="workspace-select" aria-label="Switch workspace" disabled><option>Loading workspaces…</option></select>
+          <span id="workspace-role" class="pl-phase">Member</span>
           <div id="auth-account-bar"><span id="auth-user-email"></span><button id="auth-signout" type="button">Sign out</button></div>
           <div class="pl-actions">
             <button class="button button-primary" type="button" data-jump="sales">+ Record Sale <span>↗</span></button>
@@ -327,6 +330,32 @@
   </div>
 </section>
 
+
+      <section class="pl-view" id="view-workspace">
+        <div class="pl-panel" style="margin-bottom:18px;">
+          <h2>Workspace management</h2>
+          <p id="workspace-message" role="status" aria-live="polite">Loading your workspace…</p>
+          <div id="workspace-empty" hidden><p>No workspace exists for this account yet. Create one to start using PayLog Pro.</p></div>
+          <div id="workspace-admin-tools">
+            <form id="workspace-create-form" class="pl-form-grid" style="margin:16px 0;">
+              <div class="pl-field"><label for="workspace-new-name">New workspace name</label><input id="workspace-new-name" maxlength="100" required placeholder="Business name" /></div>
+              <div class="pl-field"><label for="workspace-new-currency">Base currency</label><select id="workspace-new-currency"><option>KES</option><option>USD</option><option>UGX</option><option>TZS</option></select></div>
+              <div class="pl-field" style="align-self:end;"><button class="button button-primary" type="submit">Create workspace</button></div>
+            </form>
+            <h3>Invite a team member</h3>
+            <form id="workspace-invite-form" class="pl-form-grid" style="margin:12px 0;">
+              <div class="pl-field"><label for="workspace-invite-email">Email address</label><input id="workspace-invite-email" type="email" required placeholder="teammate@example.com" /></div>
+              <div class="pl-field"><label for="workspace-invite-role">Role</label><select id="workspace-invite-role"><option value="member">Staff — view only</option><option value="admin">Admin — manage workspace</option></select></div>
+              <div class="pl-field" style="align-self:end;"><button class="button button-primary" type="submit">Create invite link</button></div>
+            </form>
+          </div>
+        </div>
+        <div class="pl-split">
+          <div class="pl-panel"><h2>Team members</h2><div class="pl-table-wrap"><table class="pl-table"><thead><tr><th>Name</th><th>Email</th><th>Role / Actions</th></tr></thead><tbody id="workspace-members-body"></tbody></table></div></div>
+          <div class="pl-panel" id="workspace-admin-invites"><h2>Pending invitations</h2><div class="pl-table-wrap"><table class="pl-table"><thead><tr><th>Email</th><th>Role</th><th>Expires</th><th>Action</th></tr></thead><tbody id="workspace-invites-body"></tbody></table></div></div>
+        </div>
+      </section>
+
       <section class="pl-view" id="view-settings">
         <form class="pl-panel" id="settings-form" style="max-width:680px;">
           <h2>Business Profile</h2>
@@ -368,6 +397,7 @@
 <script src="js/supabase-config.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/storage.js"></script>
+<script src="js/workspace.js"></script>
 <script src="js/inventory.js"></script>
 <script src="js/contacts.js"></script>
 <script src="js/sales.js"></script>
