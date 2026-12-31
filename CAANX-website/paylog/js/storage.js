@@ -58,6 +58,7 @@ window.PayLogStorage = (function () {
     try {
       localStorage.setItem(key, JSON.stringify(value));
       lastStorageError = '';
+      window.dispatchEvent(new CustomEvent('paylog:storage-change', { detail: { key } }));
       return true;
     } catch {
       lastStorageError = 'Storage full or blocked. Export a JSON backup and clear old entries.';
