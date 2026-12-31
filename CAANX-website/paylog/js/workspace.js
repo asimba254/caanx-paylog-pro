@@ -23,6 +23,7 @@
     const {data,error}=await client().from('paylog_workspaces').select('id,name,base_currency,created_at').order('created_at',{ascending:true});
     if(error) throw error;
     state.workspaces=data||[];
+    $('workspace-empty').hidden=state.workspaces.length>0;
     const select=$('workspace-select');
     if(select){
       select.innerHTML=state.workspaces.map(w=>'<option value="'+safe(w.id)+'">'+safe(w.name)+'</option>').join('');
