@@ -29,6 +29,7 @@
     if (shell) shell.hidden = !user;
     const panel = document.getElementById('paylog-auth');
     if (panel) panel.hidden = !!user;
+    window.dispatchEvent(new CustomEvent('caanx:auth-user', { detail: { user: user || null } }));
   };
   const boot = async () => {
     if (!config?.url || !config?.publishableKey || !window.supabase?.createClient) {
