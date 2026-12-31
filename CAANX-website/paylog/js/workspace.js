@@ -131,10 +131,7 @@
       }
       if(accepted) await refreshWorkspaces();
     } catch(error) { notify(error.message||'Could not load workspace.',true); }
-    client().auth.onAuthStateChange((_event,session)=>{
-      if(!session){state.ready=false;state.active=null;bootedFor=null;}
-      else if(bootedFor!==session.user.id) boot(session.user);
-    });
+
   }
   $('workspace-select')?.addEventListener('change',async e=>{
     try {
@@ -183,6 +180,10 @@
     const id=e.target.dataset.revokeInvite; if(!id) return;
     try { await rpc('paylog_workspace_revoke_invite',{p_workspace_id:state.active,p_invite_id:id}); await refreshTeam(); notify('Invitation revoked.'); }
     catch(error){notify(error.message,true);}
+  });
+  client()?.auth?.onAuthStateChange((_event,session)=>{
+    if(!session){state.ready=false;state.active=null;bootedFor=null;state.user=null;}
+    else if(bootedFor!==session.user.id) boot(session.user);
   });
   window.addEventListener('paylog:storage-change',scheduleSync);
   window.PayLogWorkspace={getState:()=>({...state}),refresh:refreshWorkspaces,sync:saveSnapshot};
