@@ -1,0 +1,24 @@
+name: PayLog source checks
+on:
+  push:
+    branches:
+      - feature/paylog-auth-workspaces
+  pull_request:
+    branches:
+      - main
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r file; do
+            echo "Checking $file"
+            node --check "$file"
+          done < <(find CAANX-website/paylog -type f -name '*.js' -print)
