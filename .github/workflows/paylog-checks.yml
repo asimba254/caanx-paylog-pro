@@ -18,7 +18,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          while IFS= read -r file; do
+          mapfile -d '' files < <(find CAANX-website/paylog -type f -name '*.js' -print0)
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "No PayLog JavaScript files found."
+            exit 1
+          fi
+          for file in "${files[@]}"; do
             echo "Checking $file"
             node --check "$file"
-          done < <(find CAANX-website/paylog -type f -name '*.js' -print)
+          done
