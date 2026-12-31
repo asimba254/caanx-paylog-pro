@@ -18,6 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
     contacts: 'PayLog <span>Contacts.</span>',
     reports: 'PayLog <span>Reports.</span>',
     ai: 'PayLog <span>CAANX AI.</span>',
+    workspace: 'PayLog <span>Workspace &amp; Team.</span>',
     settings: 'PayLog <span>Settings.</span>'
   };
 
