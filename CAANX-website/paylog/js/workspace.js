@@ -115,8 +115,16 @@
     return true;
   }
   let bootedFor = null;
+  let authListenerRegistered = false;
   async function boot(user) {
     if(!client()) return;
+    if(!authListenerRegistered){
+      authListenerRegistered=true;
+      client().auth.onAuthStateChange((_event,session)=>{
+        if(!session){state.ready=false;state.active=null;bootedFor=null;state.user=null;}
+        else if(bootedFor!==session.user.id) boot(session.user);
+      });
+    }
     state.user=user || (await client().auth.getUser()).data.user;
     if(!state.user || bootedFor===state.user.id) return;
     bootedFor=state.user.id;
@@ -181,10 +189,6 @@
     const id=e.target.dataset.revokeInvite; if(!id) return;
     try { await rpc('paylog_workspace_revoke_invite',{p_workspace_id:state.active,p_invite_id:id}); await refreshTeam(); notify('Invitation revoked.'); }
     catch(error){notify(error.message,true);}
-  });
-  client()?.auth?.onAuthStateChange((_event,session)=>{
-    if(!session){state.ready=false;state.active=null;bootedFor=null;state.user=null;}
-    else if(bootedFor!==session.user.id) boot(session.user);
   });
   window.addEventListener('paylog:storage-change',scheduleSync);
   window.PayLogWorkspace={getState:()=>({...state}),refresh:refreshWorkspaces,sync:saveSnapshot};
