@@ -11,6 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <script>document.documentElement.classList.add('js');</script>
   <link rel="stylesheet" href="../style.css?v=5" />
+  <link rel="stylesheet" href="auth.css?v=1" />
   <script src="../script.js" defer></script>
 </head>
 <body>
@@ -34,7 +35,21 @@
     </nav>
   </header>
 
-  <div class="pl-shell">
+<section id="paylog-auth" aria-labelledby="auth-title" hidden>
+  <p class="eyebrow"><span class="eyebrow-line"></span>CAANX TECH · PAYLOG PRO</p>
+  <h1 id="auth-title">Sign in to PayLog Pro</h1>
+  <p id="auth-description">Access your business workspace securely.</p>
+  <form id="auth-form">
+    <input type="hidden" id="auth-mode" value="login" />
+    <div class="auth-field"><label for="auth-email">Email address</label><input id="auth-email" type="email" autocomplete="email" required /></div>
+    <div class="auth-field"><label for="auth-password">Password</label><input id="auth-password" type="password" autocomplete="current-password" minlength="8" required /></div>
+    <button class="auth-primary" id="auth-submit" type="submit" data-auth-submit>Sign in</button>
+  </form>
+  <p id="auth-message" role="status" aria-live="polite"></p>
+  <button class="auth-link" id="auth-toggle" type="button">New to PayLog? Create an account</button>
+</section>
+
+  <div class="pl-shell" hidden>
     <aside class="pl-sidebar" id="pl-sidebar" aria-label="PayLog workspace navigation">
       <div>
         <div class="pl-side-label">PayLog Pro · Workspace</div>
@@ -348,6 +363,9 @@
     <div class="paylog-receipt" id="receipt-print"></div>
   </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase-config.js"></script>
+<script src="js/auth.js"></script>
 <script src="js/storage.js"></script>
 <script src="js/inventory.js"></script>
 <script src="js/contacts.js"></script>
